@@ -41,7 +41,7 @@ func New(cfg *config.DatabaseConfig) (*DB, error) {
 	wrapped := &DB{db}
 
 	if cfg.Migrate {
-		if err := wrapped.AutoMigrate(&models.Project{}); err != nil {
+		if err := wrapped.AutoMigrate(&models.Project{}, &models.File{}); err != nil {
 			return nil, fmt.Errorf("failed to auto-migrate: %w", err)
 		}
 		slog.Info("database auto-migration completed")

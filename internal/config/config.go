@@ -15,6 +15,13 @@ var (
 type Config struct {
 	Server   ServerConfig
 	Database DatabaseConfig
+	Upload   UploadConfig
+}
+
+type UploadConfig struct {
+	Root           string
+	MaxFileSize    int64
+	MaxRequestSize int64
 }
 
 type ServerConfig struct {
@@ -48,6 +55,11 @@ func GetConfig() *Config {
 				SSLMode:  getEnv("DATABASE_SSLMODE", "disable"),
 				Migrate:  getEnv("DATABASE_MIGRATE", "true") == "true",
 			},
+			Upload: UploadConfig{
+				Root:           getEnv("UPLOAD_ROOT", "./data/uploads"),
+				MaxFileSize:    getEnvInt64("UPLOAD_MAX_FILE_SIZE", 50<<20),
+				MaxRequestSize: getEnvInt64("UPLOAD_MAX_REQUEST_SIZE", 2<<30),
+			},
 		}
 
 		if err := cfg.validate(); err != nil {
@@ -75,6 +87,15 @@ func getEnv(key, defaultValue string) string {
 func getEnvInt(key string, defaultValue int) int {
 	if value := os.Getenv(key); value != "" {
 		if parsed, err := strconv.Atoi(value); err == nil {
+			return parsed
+		}
+	}
+	return defaultValue
+}
+
+func getEnvInt64(key string, defaultValue int64) int64 {
+	if value := os.Getenv(key); value != "" {
+		if parsed, err := strconv.ParseInt(value, 10, 64); err == nil {
 			return parsed
 		}
 	}

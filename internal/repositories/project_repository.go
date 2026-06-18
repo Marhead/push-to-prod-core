@@ -5,6 +5,8 @@ import (
 
 	"github.com/dfinite/push-to-prod-core/internal/database"
 	"github.com/dfinite/push-to-prod-core/internal/models"
+
+	"github.com/google/uuid"
 )
 
 type ProjectRepository struct {
@@ -19,6 +21,14 @@ type ListFilter struct {
 	Status   string
 	Page     int
 	PageSize int
+}
+
+func (r *ProjectRepository) Exists(ctx context.Context, id uuid.UUID) (bool, error) {
+	var count int64
+	if err := r.db.WithContext(ctx).Model(&models.Project{}).Where("id = ?", id).Count(&count).Error; err != nil {
+		return false, err
+	}
+	return count > 0, nil
 }
 
 func (r *ProjectRepository) List(ctx context.Context, f ListFilter) ([]models.Project, int64, error) {

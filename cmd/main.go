@@ -18,6 +18,7 @@ import (
 	"github.com/dfinite/push-to-prod-core/internal/repositories"
 	"github.com/dfinite/push-to-prod-core/internal/routers"
 	"github.com/dfinite/push-to-prod-core/internal/services"
+	"github.com/dfinite/push-to-prod-core/internal/storage"
 
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
@@ -53,12 +54,24 @@ func main() {
 	}()
 	db.Seed()
 
+	localStore, err := storage.NewLocalStorage(cfg.Upload.Root)
+	if err != nil {
+		log.Fatalf("failed to initialize storage: %v", err)
+	}
+	slog.Info("storage initialized", "root", cfg.Upload.Root)
+
 	projectRepo := repositories.NewProjectRepository(db)
+	fileRepo := repositories.NewFileRepository(db)
+
 	projectService := services.NewProjectService(projectRepo)
+	fileService := services.NewFileService(fileRepo, localStore, cfg.Upload.MaxFileSize)
+
 	projectHandler := handlers.NewProjectHandler(projectService)
+	fileHandler := handlers.NewFileHandler(fileService, projectRepo, cfg.Upload.MaxRequestSize)
 
 	h := &routers.Handlers{
 		Project: projectHandler,
+		File:    fileHandler,
 	}
 
 	engine := gin.New()

@@ -8,6 +8,7 @@ import (
 
 type Handlers struct {
 	Project *handlers.ProjectHandler
+	File    *handlers.FileHandler
 }
 
 func Setup(r *gin.Engine, h *Handlers) {
@@ -16,5 +17,6 @@ func Setup(r *gin.Engine, h *Handlers) {
 	v1 := r.Group("/api/v1")
 	{
 		RegisterProjectRoutes(v1, h.Project)
+		RegisterFileRoutes(v1, h.File)
 	}
 }
